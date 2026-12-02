@@ -233,3 +233,4 @@ results/recordings.sqlite*
 results/loadtest/
 models/*.joblib
 .cache/
+.DS_Store
