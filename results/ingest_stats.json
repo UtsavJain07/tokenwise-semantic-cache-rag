@@ -1,0 +1,60 @@
+{
+  "corpus_version": "1acebcf2c1074653",
+  "collection": "tw_chunks_1acebcf2c1074653",
+  "commit": "bf999f0184431d6fd0908b8f8340ddf42fc4e6a6",
+  "embed_model": "BAAI/bge-small-en-v1.5",
+  "chunking": {
+    "tokenizer": "o200k_base",
+    "target_tokens": 350,
+    "max_tokens": 400,
+    "overlap_ratio": 0.15,
+    "max_embed_wordpieces": 510
+  },
+  "limit": null,
+  "n_docs": 382,
+  "n_chunks": 4517,
+  "points_in_collection": 4517,
+  "points_before": 4517,
+  "embedding_skipped": false,
+  "chunks_per_doc": {
+    "min": 1.0,
+    "p5": 2.0,
+    "p25": 5.0,
+    "p50": 9.0,
+    "p75": 15.0,
+    "p95": 32.0,
+    "p99": 55.379999999999995,
+    "max": 69.0,
+    "mean": 11.824607329842932
+  },
+  "chunk_tokens": {
+    "min": 13.0,
+    "p5": 55.0,
+    "p25": 110.0,
+    "p50": 189.0,
+    "p75": 300.0,
+    "p95": 347.0,
+    "p99": 370.0,
+    "max": 400.0,
+    "mean": 200.43458047376578
+  },
+  "embed_wordpieces": {
+    "min": 10.0,
+    "p5": 73.0,
+    "p25": 134.0,
+    "p50": 221.0,
+    "p75": 337.0,
+    "p95": 412.0,
+    "p99": 463.0,
+    "max": 510.0,
+    "mean": 233.69935798096083
+  },
+  "n_chunks_under_40_tokens": 6,
+  "durations_s": {
+    "load_parse_chunk": 10.087,
+    "embed": 440.024,
+    "upsert": 2.868,
+    "total": 453.08
+  },
+  "embed_chunks_per_s": 10.3
+}

@@ -218,3 +218,18 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- TokenWise ---
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+data/raw/
+data/index/
+data/*.sqlite*
+results/recordings.sqlite*
+results/loadtest/
+models/*.joblib
+.cache/

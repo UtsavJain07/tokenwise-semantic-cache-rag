@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TokenWise</title>
+  <meta name="description" content="Cost- and quota-aware RAG over the Kubernetes docs: semantic cache, model routing, free-tier quota control.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232a78d6'/%3E%3Ctext x='16' y='22' font-size='15' text-anchor='middle' fill='white' font-family='system-ui' font-weight='700'%3ETW%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">TW</span>
+        <h1>TokenWise</h1>
+        <span class="tag">— cost-aware RAG over the Kubernetes docs</span>
+      </div>
+      <nav class="nav" aria-label="Main">
+        <a href="/" class="active" aria-current="page">Ask</a>
+        <a href="/stats">Live stats</a>
+        <a href="/docs">API</a>
+        <a href="/metrics">Metrics</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page layout">
+    <div>
+      <section class="card ask" aria-labelledby="ask-h">
+        <h2 id="ask-h">Ask a question</h2>
+        <form id="ask-form" autocomplete="off">
+          <textarea id="q" name="q" aria-label="Your question" placeholder="e.g. How do I create a PersistentVolumeClaim?" required></textarea>
+          <div class="ask-row">
+            <div class="opts">
+              <label><input type="checkbox" id="opt-bypass"> Bypass cache</label>
+              <label>Router
+                <select id="opt-router">
+                  <option value="">auto</option>
+                  <option value="heuristic">heuristic</option>
+                  <option value="learned">learned</option>
+                  <option value="cascade">cascade</option>
+                  <option value="fixed">fixed</option>
+                </select>
+              </label>
+              <label>Force tier
+                <select id="opt-tier">
+                  <option value="">none</option>
+                  <option value="t0">t0 · 20b low</option>
+                  <option value="t1">t1 · 120b low</option>
+                  <option value="t2">t2 · 120b medium</option>
+                </select>
+              </label>
+            </div>
+            <span class="spacer"></span>
+            <span id="counter" class="counter num">0 / 500</span>
+            <button type="button" id="stop" class="ghost" hidden>Stop</button>
+            <button type="submit" id="ask" class="primary">Ask</button>
+          </div>
+        </form>
+        <div class="chips" id="chips"></div>
+      </section>
+
+      <section class="card" aria-labelledby="ans-h" aria-live="polite">
+        <div class="answer-head">
+          <h2 id="ans-h" style="margin:0">Answer</h2>
+          <span id="status" class="status"></span>
+        </div>
+        <div id="answer" class="answer"><p class="placeholder">Ask something about Kubernetes — or pick a suggestion above. Ask the same thing twice to see the cache at work.</p></div>
+        <div id="error" hidden></div>
+      </section>
+
+      <section class="card" id="sources-card" aria-labelledby="src-h" hidden>
+        <h2 id="src-h">Sources</h2>
+        <ol id="sources" class="sources"></ol>
+      </section>
+    </div>
+
+    <aside class="card uth" id="uth" aria-labelledby="uth-h">
+      <h2 id="uth-h">Under the hood</h2>
+      <div id="uth-body"><p class="uth-empty">Every answer shows how it was served: cache layer, router decision, model, tokens, cost vs. the always-large-model counterfactual, quota and a latency waterfall.</p></div>
+    </aside>
+  </main>
+  <footer class="foot">Costs are estimates at paid-tier list prices; requests actually run on free tiers. <a href="/stats">Live stats →</a></footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

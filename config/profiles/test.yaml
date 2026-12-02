@@ -1,0 +1,4 @@
+# Unit tests: fakes everywhere, no docker, no network.
+profile: test
+cache: {namespace: test}
+observability: {request_log_path: data/test_request_log.sqlite, log_json: false}

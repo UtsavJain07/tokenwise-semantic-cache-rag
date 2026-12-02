@@ -1,0 +1,8 @@
+# Paid-plan prices used ONLY for "estimated_usd" (labelled estimates). verified=false -> confirm on provider console.
+pricing:
+  gpt-oss-20b:  {input_per_mtok: 0.10, output_per_mtok: 0.50, source: "groq pricing (unverified)", as_of: 2026-10-23, verified: false}
+  gpt-oss-120b: {input_per_mtok: 0.15, output_per_mtok: 0.75, source: "groq pricing (unverified)", as_of: 2026-10-23, verified: false}
+  qwen3.8-27b:  {input_per_mtok: null, output_per_mtok: null, source: "unknown", as_of: 2026-10-23, verified: false}
+  gemini-3.5-flash-lite: {input_per_mtok: 0.10, output_per_mtok: 0.40, source: "gemini pricing (unverified)", as_of: 2026-10-23, verified: false}
+  gemini-3.5-flash: {input_per_mtok: null, output_per_mtok: null, source: "unknown", as_of: 2026-10-23, verified: false}
+  gemma-4-31b-it: {input_per_mtok: null, output_per_mtok: null, source: "free model", as_of: 2026-10-23, verified: false}

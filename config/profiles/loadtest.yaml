@@ -1,0 +1,6 @@
+# Load tests: providers point to the local mock LLM server.
+profile: loadtest
+providers:
+  groq: {base_url: "http://127.0.0.1:9100/openai/v1"}
+  gemini: {base_url: "http://127.0.0.1:9100/openai/v1"}
+cache: {namespace: loadtest}

@@ -1,0 +1,13 @@
+baseURL = "https://kubernetes.io"
+
+[params]
+latest = "v1.37"
+version = "v1.37"
+
+[[params.versions]]
+version = "v1.37"
+githubbranch = "v1.37.2"
+
+[[params.versions]]
+version = "v1.36"
+githubbranch = "v1.36.0"

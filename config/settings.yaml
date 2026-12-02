@@ -1,0 +1,192 @@
+# Base settings. Overlaid by profiles/<profile>.yaml, then limits.yaml, pricing.yaml, then env (TW_*).
+prompt_version: v1
+
+providers:
+  groq:
+    name: groq
+    kind: openai_compat
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    sends_ratelimit_headers: true
+  gemini:
+    name: gemini
+    kind: openai_compat
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    api_key_env: GEMINI_API_KEY
+    sends_ratelimit_headers: false
+  gemini_native:
+    name: gemini_native
+    kind: gemini_native
+    base_url: https://generativelanguage.googleapis.com/v1beta
+    api_key_env: GEMINI_API_KEY
+    sends_ratelimit_headers: false
+
+models:
+  gpt-oss-20b:
+    alias: gpt-oss-20b
+    id: openai/gpt-oss-20b
+    provider: groq
+    supports_reasoning_effort: true
+    effort_map: {low: low, medium: medium, high: high}
+    json_mode: json_schema
+    prompt_overhead_tokens: 71
+    per_message_overhead_tokens: 3
+  gpt-oss-120b:
+    alias: gpt-oss-120b
+    id: openai/gpt-oss-120b
+    provider: groq
+    supports_reasoning_effort: true
+    effort_map: {low: low, medium: medium, high: high}
+    json_mode: json_schema
+    prompt_overhead_tokens: 71
+    per_message_overhead_tokens: 3
+  qwen3.8-27b:
+    alias: qwen3.8-27b
+    id: qwen/qwen3.8-27b
+    provider: groq
+    supports_reasoning_effort: false
+    strip_thinking: true
+    json_mode: json_object
+    prompt_overhead_tokens: 13
+    token_estimate_ratio: 1.09   # bench 2026-10-23: tokenizer differs from o200k
+  gemini-3.5-flash-lite:
+    alias: gemini-3.5-flash-lite
+    id: gemini-3.5-flash-lite
+    provider: gemini
+    supports_reasoning_effort: false
+    json_mode: json_schema
+    timeout_s: 45
+    prompt_overhead_tokens: 3
+    token_estimate_ratio: 1.09   # bench 2026-10-23
+  gemini-3.5-flash:
+    alias: gemini-3.5-flash
+    id: gemini-3.5-flash
+    provider: gemini
+    supports_reasoning_effort: false
+    json_mode: json_schema
+    timeout_s: 60
+    prompt_overhead_tokens: 3
+    token_estimate_ratio: 1.09
+  gemma-4-31b-it:
+    alias: gemma-4-31b-it
+    id: gemma-4-31b-it
+    provider: gemini_native
+    supports_reasoning_effort: false
+    supports_system_role: false
+    strip_thinking: true
+    json_mode: prompt
+    timeout_s: 120
+    prompt_overhead_tokens: 3
+    token_estimate_ratio: 1.05
+
+corpus:
+  repo: https://github.com/kubernetes/website.git
+  commit: bf999f0184431d6fd0908b8f8340ddf42fc4e6a6
+  subdirs: [content/en/docs/concepts, content/en/docs/tasks]
+  extra_subdirs: [content/en/examples, content/en/includes, content/en/docs/reference/glossary]
+  raw_dir: data/raw/k8s-website
+  url_base: https://kubernetes.io/docs/
+  parser_version: p1
+
+chunking:
+  tokenizer: o200k_base
+  target_tokens: 350
+  max_tokens: 400
+  overlap_ratio: 0.15
+  max_embed_wordpieces: 510
+
+retrieval:
+  embed_model: BAAI/bge-small-en-v1.5
+  dim: 384
+  query_prefix: "Represent this sentence for searching relevant passages: "
+  collection_prefix: tw_chunks
+  top_k: 4
+  hnsw_m: 16
+  hnsw_ef_construct: 128
+  search_ef: 64
+  context_token_budget: 1600
+  manifest_path: data/index/manifest.json
+
+cache:
+  enabled: true
+  l1_enabled: true
+  l2_enabled: true
+  verifier_enabled: true
+  # Quora duplicate-question cross-encoder, int8 ONNX (no torch). MS-MARCO rerankers fail the create-vs-delete test.
+  verifier_model: cross-encoder/quora-distilroberta-base
+  verifier_model_file: onnx/model_qint8_arm64.onnx
+  verifier_expand_abbreviations: true
+  verifier_threads: 2
+  expand_for_similarity: true   # 'make a PVC' vs 'create a PersistentVolumeClaim': cos 0.65 raw -> 0.99 expanded
+  breaker_cooldown_s: 5.0
+  tau: 0.92
+  verifier_threshold: 0.5
+  knn_k: 3
+  ttl_s: 604800
+  namespace: live
+  write_paths: [llm, llm_escalated]
+  min_citations: 1
+  min_answer_chars: 20
+  no_cache_patterns: ['\b(latest|today|current version|right now)\b']
+
+limiter:
+  max_queue_wait_s: 15.0
+  safety_factor: 1.1
+  output_reservation: max_tokens
+  p90_completion_tokens: {}
+
+retry:
+  max_attempts: 3
+  base_delay_s: 0.5
+  max_delay_s: 8.0
+  max_total_wait_s: 20.0
+
+failover:
+  chains:
+    gpt-oss-120b: [qwen3.8-27b, gemini-3.5-flash-lite]
+    gpt-oss-20b: [qwen3.8-27b, gemini-3.5-flash-lite]
+    qwen3.8-27b: [gemini-3.5-flash-lite]
+    gemini-3.5-flash-lite: []
+    gemma-4-31b-it: [gemini-3.5-flash-lite]
+
+router:
+  mode: heuristic
+  tiers:
+    - {id: t0, model: gpt-oss-20b, reasoning_effort: low, max_tokens: 768}
+    - {id: t1, model: gpt-oss-120b, reasoning_effort: low, max_tokens: 768}
+    - {id: t2, model: gpt-oss-120b, reasoning_effort: medium, max_tokens: 1536}
+  fixed_tier: t2
+  small_tier: t0
+  large_tier: t2
+  learned_model_path: models/router_lr.joblib
+  learned_threshold: 0.5
+  cascade_confidence_threshold: 0.7
+  quota_aware: true
+  borderline_margin: 0.1
+  min_headroom_ratio: 0.2
+
+accounting:
+  counterfactual_tier: t2
+  counterfactual_completion_tokens: 600
+
+observability:
+  request_log_path: data/request_log.sqlite
+  log_json: true
+  metrics_enabled: true
+
+api:
+  host: 127.0.0.1
+  port: 8000
+  max_query_chars: 500
+  web_dir: web
+
+eval:
+  llm_mode: live
+  recordings_path: results/recordings.sqlite
+  data_dir: data/eval
+  results_dir: results
+  # Gemma 4 native API returned HTTP 500 repeatedly on 2026-10-23 (server-side) → judge = flash-lite
+  # (Google family ≠ OpenAI gpt-oss answerers, 500 RPD); qwen cross-checks a sample; gemma optional later.
+  judge_model: gemini-3.5-flash-lite
+  crosscheck_model: qwen3.8-27b
+  datagen_model: gemini-3.5-flash-lite

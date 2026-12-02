@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TokenWise Live Stats</title>
+  <meta name="description" content="Live cache hit rate, model mix, cost vs. counterfactual, latency and quota for TokenWise.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232a78d6'/%3E%3Ctext x='16' y='22' font-size='15' text-anchor='middle' fill='white' font-family='system-ui' font-weight='700'%3ETW%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">TW</span>
+        <h1>TokenWise</h1>
+        <span class="tag">— live stats</span>
+      </div>
+      <nav class="nav" aria-label="Main">
+        <a href="/">Ask</a>
+        <a href="/stats" class="active" aria-current="page">Live stats</a>
+        <a href="/docs">API</a>
+        <a href="/metrics">Metrics</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Time window" id="window">
+        <button type="button" data-w="900">15 min</button>
+        <button type="button" data-w="3600" aria-pressed="true">1 h</button>
+        <button type="button" data-w="21600">6 h</button>
+        <button type="button" data-w="86400">24 h</button>
+      </div>
+      <span id="live" class="live"><span class="dot"></span><span id="live-text">connecting…</span></span>
+    </div>
+
+    <section class="kpis" aria-label="Key numbers">
+      <div class="card kpi"><div class="label">Requests</div><div class="value" id="k-req">—</div><div class="sub" id="k-req-sub">&nbsp;</div></div>
+      <div class="card kpi"><div class="label">Cache hit rate</div><div class="value" id="k-hit">—</div><div class="sub" id="k-hit-sub">&nbsp;</div></div>
+      <div class="card kpi"><div class="label">Spent vs. counterfactual</div><div class="value" id="k-usd">—</div><div class="sub" id="k-usd-sub">&nbsp;</div></div>
+      <div class="card kpi"><div class="label">Reliability</div><div class="value" id="k-rel">—</div><div class="sub" id="k-rel-sub">&nbsp;</div></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card" aria-labelledby="mix-h">
+        <h2 id="mix-h">LLM share by tier</h2>
+        <div id="mix"><p class="empty-note">No LLM-served requests yet.</p></div>
+        <div class="section">
+          <h3>Served by path</h3>
+          <div id="paths"></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="lat-h">
+        <h2 id="lat-h">Latency by path</h2>
+        <table class="mini" id="lat"><thead><tr><th>path</th><th class="r">requests</th><th class="r">p50</th><th class="r">p95</th></tr></thead><tbody></tbody></table>
+        <p class="muted small" id="tokens" style="margin:10px 0 0"></p>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <section class="card" aria-labelledby="c1-h">
+        <h2 id="c1-h">Requests per minute</h2>
+        <div class="chart" id="chart-req"></div>
+      </section>
+      <section class="card" aria-labelledby="c2-h">
+        <h2 id="c2-h">p95 latency per minute</h2>
+        <div class="chart" id="chart-p95"></div>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="q-h" style="margin-top:14px">
+      <h2 id="q-h">Quota headroom per model</h2>
+      <div id="quota"><p class="empty-note">No quota data.</p></div>
+      <details class="raw section"><summary>Per-minute data table</summary><div id="series-table"></div></details>
+    </section>
+  </main>
+  <footer class="foot">Polls <span class="mono">GET /v1/stats</span> every 3 s. Costs are estimates at paid-tier list prices.</footer>
+  <script src="/static/stats.js"></script>
+</body>
+</html>
