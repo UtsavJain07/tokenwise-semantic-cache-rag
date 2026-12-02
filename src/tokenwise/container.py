@@ -102,7 +102,9 @@ async def build_container(
 
     # LLM stack: provider clients (or an injected inner client) behind limiter + retries + failover
     estimator = TokenEstimator(settings)
-    daily = RedisDailyCounter(redis) if (use_redis_quota and not clock.is_virtual) else MemoryDailyCounter(clock)
+    daily = (
+        RedisDailyCounter(redis) if (use_redis_quota and not clock.is_virtual) else MemoryDailyCounter(clock)
+    )
     limiter = LimiterRegistry(settings, clock, daily)
     if llm_inner is None:
         from tokenwise.llm.provider_client import ProviderRouterClient
@@ -186,7 +188,11 @@ async def make_benchmark_service(cfg: Any, llm: LLMClient, clock: Clock) -> Pipe
 
     overrides: dict[str, Any] = {
         "router": {"mode": cfg.router_mode, "quota_aware": False},
-        "cache": {"enabled": cfg.cache_enabled, "verifier_enabled": cfg.verifier_enabled, "namespace": cfg.cache_namespace},
+        "cache": {
+            "enabled": cfg.cache_enabled,
+            "verifier_enabled": cfg.verifier_enabled,
+            "namespace": cfg.cache_namespace,
+        },
         "failover": {"chains": {}},
         "limiter": {"max_queue_wait_s": 3600.0},
     }
@@ -198,7 +204,9 @@ async def make_benchmark_service(cfg: Any, llm: LLMClient, clock: Clock) -> Pipe
     settings.failover.chains = {}  # deep-merge cannot remove keys
 
     if "embedder" not in _BENCH_SHARED:
-        _BENCH_SHARED["embedder"] = FastEmbedEmbedder(settings.retrieval.embed_model, settings.retrieval.query_prefix)
+        _BENCH_SHARED["embedder"] = FastEmbedEmbedder(
+            settings.retrieval.embed_model, settings.retrieval.query_prefix
+        )
         _BENCH_SHARED["store"] = QdrantStore(
             settings.qdrant_url,
             hnsw_m=settings.retrieval.hnsw_m,
@@ -215,7 +223,9 @@ async def make_benchmark_service(cfg: Any, llm: LLMClient, clock: Clock) -> Pipe
     estimator = TokenEstimator(settings)
     limiter = LimiterRegistry(settings, clock, MemoryDailyCounter(clock))
     resilient = ResilientLLMClient(llm, limiter, estimator, settings, clock, metrics)
-    cache: Cache = InMemoryCache(settings.cache, verifier=verifier, dim=settings.retrieval.dim, metrics=metrics, clock=clock)
+    cache: Cache = InMemoryCache(
+        settings.cache, verifier=verifier, dim=settings.retrieval.dim, metrics=metrics, clock=clock
+    )
     if not settings.cache.enabled:
         from tokenwise.cache.factory import DisabledCache
 

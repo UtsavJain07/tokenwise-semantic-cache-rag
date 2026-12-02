@@ -17,7 +17,9 @@ async def _serve(profile: str | None, host: str | None, port: int | None) -> Non
     settings = load_settings(profile)
     configure_logging(json=settings.observability.log_json)
     container = await build_container(settings)
-    models = sorted({t.model for t in settings.router.tiers} | {m for c in settings.failover.chains.values() for m in c})
+    models = sorted(
+        {t.model for t in settings.router.tiers} | {m for c in settings.failover.chains.values() for m in c}
+    )
 
     async def _shutdown() -> None:
         await close_container(container)

@@ -15,6 +15,8 @@ from typing import Any
 
 import numpy as np
 
+from tokenwise.cache.abbrev import expand_abbreviations
+from tokenwise.cache.keys import entry_id as cache_entry_id
 from tokenwise.core.config import Settings, TierCfg
 from tokenwise.core.errors import AllModelsFailed, CacheError, LLMError, TokenwiseError
 from tokenwise.core.models import (
@@ -51,8 +53,6 @@ from tokenwise.core.protocols import (
     WritePolicy,
 )
 from tokenwise.core.textutil import normalize_query
-from tokenwise.cache.abbrev import expand_abbreviations
-from tokenwise.cache.keys import entry_id as cache_entry_id
 from tokenwise.generation.postprocess import clean_answer, is_refusal, parse_citations, to_sources
 from tokenwise.generation.prompts import build_answer_messages, fit_context
 from tokenwise.observability.context import add_stage, request_context, stage
@@ -166,13 +166,18 @@ class Pipeline:
         return {"status": "ok" if ok else "degraded", "checks": checks}
 
     # ------------------------------------------------------------------ core flow
-    async def _execute(self, query: str, options: QueryOptions, streaming: bool) -> AsyncIterator[StreamEvent]:
+    async def _execute(
+        self, query: str, options: QueryOptions, streaming: bool
+    ) -> AsyncIterator[StreamEvent]:
         query = query.strip()
         t0 = time.perf_counter()
         outer = current_context()
         with request_context(outer.request_id if outer else None) as ctx:
             st = _State(
-                query=query, options=options, request_id=ctx.request_id, started_wall=self.clock.wall().timestamp()
+                query=query,
+                options=options,
+                request_id=ctx.request_id,
+                started_wall=self.clock.wall().timestamp(),
             )
             yield StreamEvent(event="start", data={"request_id": ctx.request_id})
             try:
